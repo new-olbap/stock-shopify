@@ -138,3 +138,24 @@ def test_colonne_manquante_message_clair():
     shopify = pd.read_csv(EX / 'export_shopify.csv', dtype=str, keep_default_na=False)
     with pytest.raises(ValueError, match='Quantité'):
         comparer(pd.DataFrame({'Référence': ['PED-102'], 'Stock': ['4']}), shopify)
+
+
+def test_onglet_excel_choisi():
+    from openpyxl import Workbook
+    from traitement import feuilles
+    wb = Workbook(); wb.active.title = 'Sommaire'; wb.active.append(['Mise à jour du stock', 'voir onglet Stock'])
+    ws = wb.create_sheet('Stock'); ws.append(['Référence', 'Quantité']); ws.append(['PED-102', 4])
+    b = io.BytesIO(); wb.save(b); b.seek(0)
+    assert feuilles(b) == ['Stock', 'Sommaire']  # l'onglet qui ressemble à un stock est proposé en premier
+    b.seek(0)
+    assert lire_tableau(b, 'f.xlsx', 'Stock').values.tolist() == [['PED-102', '4']]
+
+
+def test_ruptures_et_retours_en_stock():
+    r = demo()
+    assert {c['sku']: c['nature'] for c in r.changements if c['nature']} == {'SEL-210': 'Rupture'}
+    shopify = pd.read_csv(EX / 'export_shopify.csv', dtype=str, keep_default_na=False)
+    shopify.loc[shopify['SKU'] == 'PED-102', 'On hand (current)'] = '0'
+    r = comparer(pd.DataFrame({'Référence': ['PED-102'], 'Quantité': ['5']}), shopify)
+    assert r.changements[0]['nature'] == 'Retour en stock'
+    assert '0 → 5 (Retour en stock)' in pd.read_excel(io.BytesIO(rapport_excel(r)), dtype=str)['Détail'].tolist()

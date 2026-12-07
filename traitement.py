@@ -24,7 +24,7 @@ ALERTE_RAPPORT, ALERTE_ECART = 5, 10
 
 @dataclass
 class Resultat:
-    changements: list = field(default_factory=list)  # {'sku', 'produit', 'actuel', 'nouveau', 'alerte', 'ligne'}
+    changements: list = field(default_factory=list)  # {'sku', 'produit', 'actuel', 'nouveau', 'alerte', 'nature', 'ligne'}
     exclus: list = field(default_factory=list)       # {'reference', 'raison'}
     absents: list = field(default_factory=list)      # SKU de la boutique absents du fichier fournisseur
     inconnus: list = field(default_factory=list)     # références fournisseur absentes de la boutique
@@ -32,14 +32,28 @@ class Resultat:
     export: pd.DataFrame = None  # l'export Shopify d'origine, pour fabriquer le CSV final
 
 
-def lire_tableau(fichier, nom):
+def feuilles(fichier):
+    """Noms des onglets d'un classeur Excel, celui qui ressemble à un tableau de stock en premier."""
+    noms = pd.ExcelFile(fichier).sheet_names
+    def est_un_stock(nom):
+        fichier.seek(0)
+        try:
+            return all(deviner_colonnes(lire_tableau(fichier, '.xlsx', nom)))
+        except ValueError:
+            return False
+    noms = sorted(noms, key=lambda n: not est_un_stock(n))  # tri stable : sinon l'ordre du classeur est gardé
+    fichier.seek(0)
+    return noms
+
+
+def lire_tableau(fichier, nom, feuille=0):
     """Lit un Excel ou un CSV en gardant TOUT en texte (sinon « 00451 » deviendrait 451).
 
     La ligne des titres est la première qui a au moins 2 cases remplies : les lignes de titre du type
     « Stock au 07/12 » au-dessus du tableau sont donc ignorées.
     """
     if nom.lower().endswith('.xlsx'):
-        brut = pd.read_excel(fichier, dtype=str, keep_default_na=False, header=None)
+        brut = pd.read_excel(fichier, sheet_name=feuille, dtype=str, keep_default_na=False, header=None)
     else:  # sep=None : pandas devine le séparateur (« , » ou « ; » selon le logiciel qui a créé le fichier)
         brut = pd.read_csv(fichier, dtype=str, keep_default_na=False, sep=None, engine='python', encoding='utf-8-sig', header=None)
     remplies = (brut.apply(lambda col: col.str.strip()) != '').sum(axis=1)
@@ -88,6 +102,15 @@ def quantite(texte):
     t = re.sub(r'[\s\u00a0\u202f]', '', texte).replace(',', '.')  # espaces, y compris les insécables des Excel français
     m = re.fullmatch(r'(\d+)(\.0*)?', t)
     return int(m.group(1)) if m else None
+
+
+def nature(actuel, nouveau):
+    """« Rupture » (passe à 0) ou « Retour en stock » (était à 0 ou moins) : les changements les plus urgents."""
+    if nouveau == 0:
+        return 'Rupture'
+    if actuel == 'Not stocked' or int(actuel) <= 0:
+        return 'Retour en stock'
+    return ''
 
 
 def alerte(actuel, nouveau):
@@ -164,7 +187,7 @@ def comparer(fournisseur, shopify, col_ref=COL_REF_FOURNISSEUR, col_qte=COL_QTE_
             continue
         produit = shopify.at[idx, 'Title'] if 'Title' in shopify.columns else ''
         r.changements.append({'sku': nom, 'produit': produit, 'actuel': actuel, 'nouveau': nouveau,
-                              'alerte': alerte(actuel, nouveau), 'ligne': idx})
+                              'alerte': alerte(actuel, nouveau), 'nature': nature(actuel, nouveau), 'ligne': idx})
 
     r.inconnus = [nom for ref, (_, nom) in stock.items() if ref not in set(skus)]
     return r
@@ -182,7 +205,8 @@ def fichier_csv(r, refuses=()):
 def rapport_excel(r, refuses=()):
     """Tout le résultat dans un Excel lisible par le commerçant (et à renvoyer au fournisseur pour les erreurs)."""
     def detail(c):
-        return f"{c['actuel']} → {c['nouveau']}" + (f" (⚠️ {c['alerte']})" if c['alerte'] else '')
+        notes = [n for n in (c['nature'], f"⚠️ {c['alerte']}" if c['alerte'] else '') if n]
+        return f"{c['actuel']} → {c['nouveau']}" + (f" ({', '.join(notes)})" if notes else '')
     lignes = ([{'Référence': c['sku'], 'Produit': c['produit'],
                 'Résultat': 'Refusé par le commerçant' if c['sku'] in refuses else 'Mise à jour', 'Détail': detail(c)}
                for c in r.changements]
