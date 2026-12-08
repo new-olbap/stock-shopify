@@ -20,7 +20,7 @@ const QUESTIONS = [
   ["Pourquoi ne pas importer directement le fichier du fournisseur dans Shopify ?", "Shopify n’accepte que son propre format (identifiant du produit, variante, emplacement…). L’outil fait la traduction."],
   ["Pourquoi l’export de ma boutique ?", "Pour savoir quels produits sont les vôtres, sous quel nom Shopify les connaît, et quel est le stock actuel (alertes et sécurité)."],
   ["J’ai plusieurs fournisseurs ?", "Chaque fichier se traite de la même façon ; l’outil retient les colonnes de chacun."],
-  ["Et si je n’ai pas de références (SKU) dans Shopify ?", "Il faut une référence par produit, la même que celle du fournisseur. On les ajoute ensemble lors de la mise en place."],
+  ["Et si je n’ai pas de références (SKU) dans Shopify ?", "Il faut une référence par produit, la même que celle du fournisseur. Elles s’ajoutent dans Shopify, ou ensemble avec la mise en place en option."],
 ];
 
 export default function Accueil() {
@@ -59,18 +59,17 @@ export default function Accueil() {
 
       <h2 className="mt-16 text-2xl font-bold">Tarif</h2>
       <div className="mt-6 border border-line p-5">
-        <p className="text-xs font-semibold uppercase tracking-wider text-accent">Offre de lancement</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-accent">{TARIF.essaiJours} jours d’essai gratuit</p>
         <p className="mt-2 flex items-baseline gap-3">
-          <span className="text-5xl font-black tracking-tight">{eur(TARIF.lancement)}</span>
+          <span className="text-5xl font-black tracking-tight">{eur(TARIF.mois)}</span>
           <span className="text-lg font-semibold">/ mois</span>
-          <s className="text-lg text-muted">{eur(TARIF.mois)}</s>
         </p>
-        <p className="mt-1 text-sm font-semibold">Gardé à vie pour les {TARIF.places} premières boutiques, mise en place offerte</p>
+        <p className="mt-1 text-sm font-semibold">Sans engagement, tout compris</p>
         <p className="mt-1 text-xs text-muted">
-          Ensuite {eur(TARIF.mois)} par mois et {eur(TARIF.miseEnPlace)} de mise en place. Sans engagement. TVA non applicable, art. 293 B du CGI.
+          Besoin d’aide pour démarrer ? Mise en place avec vous en option : {eur(TARIF.miseEnPlace)}, une fois. TVA non applicable, art. 293 B du CGI.
         </p>
         <ul className="mt-5 space-y-2 text-sm">
-          {["Fournisseurs et mises à jour illimités", "Mise en place avec vous : vos fournisseurs, vos références", "Rapport Excel de chaque mise à jour", "Aide en français, par e-mail"].map((t) => (
+          {["Fournisseurs et mises à jour illimités", "Réglages retenus pour chaque fournisseur", "Rapport Excel de chaque mise à jour", "Aide en français, par e-mail"].map((t) => (
             <li key={t} className="flex gap-2"><span className="text-accent">✓</span>{t}</li>
           ))}
         </ul>
