@@ -16,6 +16,7 @@ Vérifier le traitement : `python -m pytest -q`
 
 Démo plus réaliste (fournisseur fictif « Maison Nordique », boutique fictive) : dossier `demo/`, avec la vidéo
 `demo_stock.mp4` et le déroulé de la démo en boutique `demo/SCRIPT.md`. Le plan pour en faire un SaaS : `ROADMAP.md`. Demander des avis sur LinkedIn : `demo/LINKEDIN.md`.
+Trouver et contacter des boutiques en nombre : `prospection/README.md`. Le lancement pas à pas : `LANCEMENT.md`.
 
 ## Le site (Next.js + TypeScript)
 
