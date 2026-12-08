@@ -14,6 +14,9 @@ La page s'ouvre dans le navigateur. Ajoutez `exemples/fournisseur.xlsx` puis `ex
 
 Vérifier le traitement : `python -m pytest -q`
 
+Démo plus réaliste (fournisseur fictif « Maison Nordique », boutique fictive) : dossier `demo/`, avec la vidéo
+`demo_stock.mp4` et le déroulé de la démo en boutique `demo/SCRIPT.md`. Le plan pour en faire un SaaS : `ROADMAP.md`.
+
 ## Les deux fichiers
 
 **Fichier fournisseur** (Excel `.xlsx` ou CSV, première feuille) : une colonne `Référence` et une colonne `Quantité`.

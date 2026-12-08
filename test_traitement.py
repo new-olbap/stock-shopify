@@ -64,6 +64,7 @@ def test_alerte_grosses_variations():
     assert alerte('7', 0) == ''      # écart < 10 : pas d'alerte
     assert alerte('12', 4) == ''     # divisé par 3 seulement
     assert alerte('Not stocked', 50) == ''
+    assert alerte('0', 12) == ''      # retour en stock : pas d'alerte
 
 
 def test_rapport_excel_contient_tout():

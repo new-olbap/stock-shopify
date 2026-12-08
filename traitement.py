@@ -116,7 +116,7 @@ def nature(actuel, nouveau):
 def alerte(actuel, nouveau):
     if not re.fullmatch(r'-?\d+', actuel): return ''
     a = int(actuel)
-    if abs(a - nouveau) < ALERTE_ECART: return ''
+    if a <= 0 or abs(a - nouveau) < ALERTE_ECART: return ''  # repartir de 0, c'est un retour en stock, pas une anomalie
     if nouveau * ALERTE_RAPPORT <= a: return 'Forte baisse'
     if nouveau >= max(a, 1) * ALERTE_RAPPORT: return 'Forte hausse'
     return ''
@@ -228,4 +228,5 @@ def rapport_excel(r, refuses=()):
 
 
 def traiter(fichier_fournisseur, nom_fournisseur, fichier_shopify, **reglages):
-    return comparer(lire_tableau(fichier_fournisseur, nom_fournisseur), lire_tableau(fichier_shopify, 'export.csv'), **reglages)
+    feuille = feuilles(fichier_fournisseur)[0] if nom_fournisseur.lower().endswith('.xlsx') else 0  # l'onglet qui ressemble à un stock
+    return comparer(lire_tableau(fichier_fournisseur, nom_fournisseur, feuille), lire_tableau(fichier_shopify, 'export.csv'), **reglages)
