@@ -15,7 +15,18 @@ La page s'ouvre dans le navigateur. Ajoutez `exemples/fournisseur.xlsx` puis `ex
 Vérifier le traitement : `python -m pytest -q`
 
 Démo plus réaliste (fournisseur fictif « Maison Nordique », boutique fictive) : dossier `demo/`, avec la vidéo
-`demo_stock.mp4` et le déroulé de la démo en boutique `demo/SCRIPT.md`. Le plan pour en faire un SaaS : `ROADMAP.md`.
+`demo_stock.mp4` et le déroulé de la démo en boutique `demo/SCRIPT.md`. Le plan pour en faire un SaaS : `ROADMAP.md`. Demander des avis sur LinkedIn : `demo/LINKEDIN.md`.
+
+## Le site (Next.js + TypeScript)
+
+Dans `web/` : page d'accueil, tarif et l'outil, qui tourne entièrement dans le navigateur.
+
+```
+cd web
+npm install
+npm run dev      # http://localhost:3000, démo : /outil?demo=1
+npm test
+```
 
 ## Les deux fichiers
 
