@@ -29,6 +29,7 @@ L'outil lit `SKU`, `Location`, `On hand (current)` et ne remplit que `On hand (n
 - **Colonnes** : l'outil devine la colonne des références et celle des quantités d'après leur nom
   (référence, code, SKU… / quantité, stock, qté…). On corrige si besoin, puis **Enregistrer ces réglages** :
   la prochaine fois, il suffit de choisir le fournisseur. (Fichier `reglages_fournisseurs.json`.)
+- **Onglet** : si le fichier Excel a plusieurs onglets, celui qui ressemble à un tableau de stock est proposé en premier.
 - **Emplacement** : si la boutique a plusieurs emplacements, on choisit celui que ce fournisseur alimente ;
   les autres emplacements ne sont pas touchés.
 - **Historique** : chaque CSV téléchargé est copié, avec son rapport, dans `historique/date_fournisseur/`.
@@ -47,6 +48,7 @@ Pour chaque référence (SKU) de la boutique :
 | référence absente du fichier fournisseur | signalée, **stock laissé tel quel** (jamais mis à 0) |
 | référence en double, quantité invalide (texte, décimale, négative) | **exclue**, avec la raison |
 | référence fournisseur inconnue de la boutique | signalée, ignorée |
+| passage à 0, ou retour depuis 0 | marqué **Rupture** / **Retour en stock** ; l'option « Seulement les ruptures et les retours en stock » décoche le reste |
 | variation très forte (stock ÷5 ou ×5, et au moins 10 unités d'écart) | proposée avec une **alerte ⚠️** |
 
 Les références sont comparées sans tenir compte des majuscules ni des espaces (`ped-102 ` = `PED-102`).

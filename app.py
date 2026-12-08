@@ -9,7 +9,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-from traitement import comparer, deviner_colonnes, emplacements, fichier_csv, lire_tableau, rapport_excel
+from traitement import comparer, deviner_colonnes, emplacements, feuilles, fichier_csv, lire_tableau, rapport_excel
 
 ICI = Path(__file__).parent
 REGLAGES = ICI / 'reglages_fournisseurs.json'  # colonnes mémorisées pour chaque fournisseur
@@ -39,17 +39,21 @@ fichier_s = st.file_uploader('2. Export d’inventaire Shopify (CSV)', type=['cs
 if not (fichier_f and fichier_s):
     st.stop()
 
-try:
-    fournisseur = lire_tableau(fichier_f, fichier_f.name)
-    shopify = lire_tableau(fichier_s, 'export.csv')
-except ValueError as erreur:
-    st.error(str(erreur))
-    st.stop()
-
-# ---------- Réglages : quel fournisseur, quelles colonnes, quel emplacement ----------
+# ---------- Réglages : quel fournisseur, quel onglet, quelles colonnes, quel emplacement ----------
+reglages = charger_reglages()
 with st.expander('⚙️ Réglages du fournisseur', expanded=True):
-    reglages = charger_reglages()
     choix = st.selectbox('Fournisseur', ['Nouveau fournisseur'] + sorted(reglages))
+    try:
+        onglets = feuilles(fichier_f) if fichier_f.name.lower().endswith('.xlsx') else []
+        fichier_f.seek(0)  # le fichier vient d'être lu pour lister les onglets : on revient au début
+        onglet_def = reglages.get(choix, {}).get('feuille')
+        onglet = st.selectbox('Onglet du classeur Excel', onglets, index=onglets.index(onglet_def) if onglet_def in onglets else 0) \
+            if len(onglets) > 1 else 0
+        fournisseur = lire_tableau(fichier_f, fichier_f.name, onglet)
+        shopify = lire_tableau(fichier_s, 'export.csv')
+    except ValueError as erreur:
+        st.error(str(erreur))
+        st.stop()
     colonnes = list(fournisseur.columns)
     ref_def, qte_def = (reglages[choix]['ref'], reglages[choix]['qte']) if choix in reglages else deviner_colonnes(fournisseur)
     g, d = st.columns(2)
@@ -59,7 +63,7 @@ with st.expander('⚙️ Réglages du fournisseur', expanded=True):
     lieu = st.selectbox('Emplacement Shopify alimenté par ce fournisseur', lieux) if len(lieux) > 1 else None
     nom = st.text_input('Nom du fournisseur (pour retrouver ces réglages la prochaine fois)', '' if choix == 'Nouveau fournisseur' else choix)
     if st.button('💾 Enregistrer ces réglages', disabled=not nom.strip()):
-        reglages[nom.strip()] = {'ref': col_ref, 'qte': col_qte}
+        reglages[nom.strip()] = {'ref': col_ref, 'qte': col_qte, **({'feuille': onglet} if isinstance(onglet, str) else {})}
         REGLAGES.write_text(json.dumps(reglages, ensure_ascii=False, indent=2), encoding='utf-8')
         st.success(f'Réglages enregistrés pour « {nom.strip()} ».')
 
@@ -82,12 +86,17 @@ if r.changements:
     alertes = sum(1 for x in r.changements if x['alerte'])
     if alertes:
         st.warning(f'{alertes} changement(s) très important(s) : vérifiez qu’il ne s’agit pas d’une erreur du fournisseur.')
+    urgents = sum(1 for x in r.changements if x['nature'])
+    seulement_urgents = st.toggle(f'Seulement les ruptures et les retours en stock ({urgents})',
+                                  help='Les autres changements restent proposés, mais décochés.')
     st.caption('Décochez une ligne pour ne pas l’inclure dans le fichier.')
     tableau = st.data_editor(
-        pd.DataFrame([{'Appliquer': True, 'Référence': x['sku'], 'Produit': x['produit'],
-                       'Changement': f"{x['actuel']} → {x['nouveau']}", 'Alerte': f"⚠️ {x['alerte']}" if x['alerte'] else ''}
+        pd.DataFrame([{'Appliquer': bool(x['nature']) or not seulement_urgents, 'Référence': x['sku'], 'Produit': x['produit'],
+                       'Changement': f"{x['actuel']} → {x['nouveau']}", 'Type': x['nature'],
+                       'Alerte': f"⚠️ {x['alerte']}" if x['alerte'] else ''}
                       for x in r.changements]),
-        hide_index=True, use_container_width=True, disabled=['Référence', 'Produit', 'Changement', 'Alerte'])
+        hide_index=True, use_container_width=True, disabled=['Référence', 'Produit', 'Changement', 'Type', 'Alerte'],
+        key=f'tableau_{seulement_urgents}')  # nouvelle clé : les cases repartent de la valeur par défaut au changement de mode
     refuses = set(tableau.loc[~tableau['Appliquer'], 'Référence'])
 else:
     st.info('Aucun stock à mettre à jour.')
