@@ -30,8 +30,8 @@ Si le site est rarement à jour, c'est le bon client.
 
 ## 3. La proposition (30 s)
 
-> « Je vous l'installe avec vos fichiers à vous, et on fait la première mise à jour ensemble.
-> Ensuite c'est 2 minutes à chaque fichier du fournisseur. »
+> « C'est 9 € par mois, et vous l'essayez gratuitement 14 jours avec vos fichiers à vous.
+> Si vous voulez, je fais la première mise à jour avec vous. Ensuite c'est 2 minutes à chaque fichier du fournisseur. »
 
 - Rien n'est installé sur la boutique, aucun accès à leur compte n'est demandé.
 - Si besoin d'aide dans Shopify : une invitation « collaborateur » avec seulement les droits Produits et Stock. **Jamais leur mot de passe.**
@@ -45,4 +45,4 @@ Si le site est rarement à jour, c'est le bon client.
 | « Pourquoi l'export de ma boutique ? » | Pour savoir quels produits sont les vôtres, sous quel nom Shopify les connaît, et le stock actuel (alertes, sécurité). |
 | « Et si le stock a bougé entre-temps ? » | Shopify refuse les lignes concernées au lieu d'écraser : on refait l'export. |
 | « J'ai plusieurs fournisseurs ? » | Chacun a ses réglages enregistrés ; on choisit le fournisseur dans la liste. |
-| « Ça coûte combien ? » | Voir la grille dans `ROADMAP.md` (mise en place + abonnement). |
+| « Ça coûte combien ? » | 9 €/mois sans engagement, 14 jours d'essai gratuit. Mise en place avec vous en option : 49 €. |

@@ -48,7 +48,7 @@ LinkedIn sert surtout pour les deux premières lignes.
 ### Si la personne est intéressée
 
 > Merci ! Si vous voulez, envoyez-moi un fichier d'un de vos fournisseurs (même ancien) : je vous montre le résultat avec vos vrais produits, en 10 minutes en visio.
-> Pour les 10 premières boutiques, c'est {prix lancement} €/mois à vie, mise en place offerte.
+> C'est 9 €/mois sans engagement, avec 14 jours d'essai gratuit.
 
 ## Post LinkedIn (à publier avec la vidéo, importée directement dans LinkedIn)
 
@@ -61,7 +61,7 @@ LinkedIn sert surtout pour les deux premières lignes.
 > ✅ Rien n'est jamais mis à 0 par erreur
 > ✅ Rien à installer sur la boutique
 >
-> Je cherche 10 boutiques pour le tester et me dire ce qui manque.
+> Je cherche des boutiques pour le tester et me dire ce qui manque.
 > Vous gérez une boutique Shopify, ou vous accompagnez des marques qui en ont une ? Je prends tous les avis en commentaire ou en message 🙏
 >
 > #Shopify #ecommerce #commerce #Bordeaux
