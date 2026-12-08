@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "Déposez le fichier de stock de votre fournisseur, récupérez un fichier qui met votre boutique Shopify à jour. Sans rien installer.",
 };
 
-export const viewport: Viewport = { themeColor: "#0a0a0a" };
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
