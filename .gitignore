@@ -4,6 +4,7 @@ __pycache__/
 historique/
 reglages_fournisseurs.json
 # listes de prospects : coordonnées, restent sur ton ordinateur
-prospects*.csv
+prospects*
 sites*.txt
 sites*.csv
+demo_perso/
