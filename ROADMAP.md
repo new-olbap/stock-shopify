@@ -59,19 +59,17 @@ Le fichier produit par le site est identique, octet pour octet, à celui du prot
 
 ## Prix
 
-| | Prix |
-|---|---|
-| **Lancement** (10 premières boutiques) | **10 €/mois à vie**, mise en place offerte, en échange de leurs retours |
-| Ensuite | **19 €/mois** sans engagement + **49 €** de mise en place (une fois) |
+**9 €/mois** sans engagement, **14 jours d'essai gratuit**. Mise en place avec le commerçant en option : **49 €**, une fois.
+(Montants dans `web/src/lib/site.ts`.)
 
-Pourquoi ce prix : les applis Shopify concurrentes (Stock Sync, syncX) démarrent à 7–10 $/mois, mais il faut les installer,
-les régler en anglais et leur donner accès à la boutique. Notre valeur : le français, zéro installation, la mise en place faite
-avec le commerçant. Plus cher que 19 €, on perd face à elles ; moins cher, la mise en place à la main n'est pas rentable.
-Les montants se changent dans `web/src/lib/site.ts`.
+Choix : prix bas et beaucoup de boutiques, plutôt que cher et accompagné. On est au prix des applis concurrentes
+(Stock Sync, syncX : 7–10 $/mois), avec en plus le français et rien à installer.
 
-Repère honnête : 5 000 €/mois à 19 € = environ 260 boutiques. Ce produit seul n'y arrivera pas vite ;
-il sert à apprendre à vendre, à faire rentrer les premiers revenus, et peut s'ajouter à FLO et à la création de sites.
-Piste pour aller plus vite : les **freelances Shopify** comme revendeurs (ex. 30 % de commission tant que le client paie).
+Conséquences :
+- 5 000 €/mois = environ **560 boutiques**. Il faut de la prospection en volume : voir `prospection/README.md`.
+- À ce prix, on ne peut pas faire les inscriptions et les paiements à la main : **les comptes (étape 3) et Stripe (étape 6)
+  passent avant tout le reste** dès que les premiers retours confirment le besoin.
+- Plus tard, le canal qui apporte le plus de volume : une appli sur l'**App Store de Shopify** (les commerçants viennent la chercher).
 
 ## Noms possibles
 

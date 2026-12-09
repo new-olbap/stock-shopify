@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
-/* Mêmes couleurs que FLO : noir et blanc + une couleur d'accent. */
+/* Fond blanc, texte noir, une couleur d'accent. */
 :root {
-  color-scheme: dark;
-  --bg: #0a0a0a;
-  --ink: #f5f5f5;
-  --muted: #a3a3a3;
-  --accent: #22c55e; /* vert « en stock » */
-  --warn: #f59e0b;
-  --danger: #ef4444;
-  --line: rgb(255 255 255 / 0.12);
-  --surface: rgb(255 255 255 / 0.05);
+  color-scheme: light;
+  --bg: #ffffff;
+  --ink: #111111;
+  --muted: #6b7280;
+  --accent: #15803d; /* vert « en stock », assez foncé pour se lire sur blanc */
+  --warn: #b45309;
+  --danger: #dc2626;
+  --line: rgb(0 0 0 / 0.1);
+  --surface: rgb(0 0 0 / 0.03);
 }
 
 @theme inline {

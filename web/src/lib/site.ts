@@ -3,6 +3,6 @@ export const NOM = "Réassort"; // provisoire : vérifier le nom de domaine et l
 export const CONTACT = "ddmpalexandre@gmail.com";
 
 // Abonnement mensuel sans engagement (en euros). Micro-entreprise : TVA non applicable.
-// Lancement : prix gardé à vie par les premières boutiques, mise en place offerte.
-export const TARIF = { mois: 19, lancement: 10, places: 10, miseEnPlace: 49 };
+// Prix bas pour viser beaucoup de boutiques : le commerçant se débrouille seul, l'aide à la mise en place est en option.
+export const TARIF = { mois: 9, essaiJours: 14, miseEnPlace: 49 };
 export const eur = (n: number) => `${n.toLocaleString("fr-FR")} €`;
