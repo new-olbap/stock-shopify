@@ -73,5 +73,6 @@ Conséquences :
 
 ## Noms possibles
 
-Stockélo, Réassort, Fil de stock, Stock Facile, Rafraîchi.
-(Vérifier le nom de domaine et l'INPI avant de choisir.)
+Nom retenu : **MajStock** (« MAJ du stock »). majstock.fr était libre le 09/12/2026 : à acheter chez OVH quand les premiers retours sont bons.
+Écartés : Réassort (reassort.fr pris), Stocko (déjà des logiciels de stock), Stockify et Stokify (déjà des applis Shopify), Fournify (nom lié à des sites d'arnaque).
+Avant le premier client : vérifier sur data.inpi.fr qu'aucune marque « MajStock » n'est déposée.

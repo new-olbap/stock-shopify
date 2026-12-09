@@ -3,8 +3,8 @@ import { NOM } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: `${NOM} — Le stock de votre fournisseur dans Shopify`,
-  description: "Déposez le fichier de stock de votre fournisseur, récupérez un fichier qui met votre boutique Shopify à jour. Sans rien installer.",
+  title: `${NOM} — Mettre à jour le stock Shopify depuis le fichier fournisseur`,
+  description: "Mise à jour du stock Shopify en 2 minutes : déposez le fichier de stock de votre fournisseur (Excel ou CSV) et récupérez le fichier d'import d'inventaire Shopify. Ruptures et retours en stock signalés, sans rien installer.",
 };
 
 export const viewport: Viewport = { themeColor: "#ffffff" };
