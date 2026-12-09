@@ -5,6 +5,30 @@ Ordre conseillé : **visite** (si la boutique est proche) › **appel** › **DM
 
 L'arme principale, c'est la **démo personnalisée** : leur montrer leurs propres produits dans l'outil, pas un exemple inventé.
 
+## Tout faire en DM Instagram
+
+**Avant le premier DM (une seule fois)**
+
+- Passez en compte professionnel (Paramètres › Type de compte et outils), avec une vraie photo de vous et votre prénom.
+- Bio : « J'aide les boutiques Shopify à mettre leur stock à jour depuis les fichiers fournisseurs · Bordeaux », avec le lien du site.
+- Publiez 3 posts avant d'écrire : la vidéo `demo_stock.mp4` en Reel, un post « qui je suis et pourquoi cet outil », et une capture de l'outil.
+  Un compte vide ressemble à du spam.
+
+**Pour chaque boutique (sur 2 jours)**
+
+1. **La veille** : abonnez-vous, aimez 2 ou 3 posts récents, répondez à une story si elle en a une (un vrai compliment, pas de pub).
+   Votre message arrivera moins dans les « Demandes » et votre nom leur dira déjà quelque chose.
+2. **Le jour J** : envoyez d'abord l'image (la démo avec leurs produits) ou la vidéo, puis le message (section 4).
+   **Pas de lien dans le premier message** : Instagram les filtre, et ça fait publicité.
+3. **3 ou 4 jours après** : une seule relance, en message vocal de 20 secondes.
+4. S'ils répondent oui : proposez 15 min en visio ou au téléphone avec leur vrai fichier, puis envoyez le lien du site.
+
+**Rythme**
+
+- Première semaine : 10 DM par jour au maximum. Ensuite, 20 au maximum. Au-delà, Instagram peut bloquer l'envoi.
+- Envoyez du mardi au jeudi, vers 10 h ou après la fermeture (19 h–21 h) : c'est là que les commerçants regardent leur téléphone.
+- Les boutiques ne répondent souvent qu'au bout de 2 à 5 jours : regardez aussi le dossier « Demandes » de votre compte.
+
 ## 1. Préparer la démo personnalisée (5 min par boutique)
 
 ```bash

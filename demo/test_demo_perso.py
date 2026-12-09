@@ -23,3 +23,11 @@ def test_fabriquer(tmp_path):
     assert 'FICTIFS' in ws['A1'].value and ws['A3'].value == 'Référence'
     assert ws.max_row == 3 + 5 + 3  # titre, vide, en-tête, 5 produits, 3 nouveautés
     assert bilan['ruptures'] == 2 and bilan['retours'] == 1
+
+
+def test_nouveautes_jamais_deja_vendues(tmp_path):
+    # même numérotation pour toutes les marques : R107 appartient à une autre marque
+    produits = [produit('a', 'Marque', 'R100', 'R101', 'R102'), produit('b', 'Autre', 'R107')]
+    _, fournisseur, _ = fabriquer(produits, marque='Marque', dossier=tmp_path)
+    refs = [r[0].value for r in load_workbook(fournisseur).active.iter_rows(min_row=4)]
+    assert 'R107' not in refs and len(refs) == 6

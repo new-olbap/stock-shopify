@@ -118,8 +118,10 @@ def fabriquer(produits, marque=None, prefixe=None, nom=None, dossier='.', graine
     for l in chez_fournisseur:
         detail = ' / '.join(v for n, v in l['options'] if v != 'Default Title')
         ws.append([l['sku'], l['titre'] + (f' — {detail}' if detail else ''), str(l['nouveau'])])
-    for n in (7, 13, 21):  # nouveautés du fournisseur
-        ws.append([voisin(chez_fournisseur[0]['sku'], n), f'Nouveauté {nom}', str(rnd.choice([12, 24, 30]))])
+    connus = {l['sku'] for l in lignes}
+    nouveautes = [r for r in (voisin(chez_fournisseur[0]['sku'], n) for n in range(7, 200, 7)) if r not in connus][:3]
+    for ref in nouveautes:  # nouveautés du fournisseur, jamais une référence déjà vendue par la boutique
+        ws.append([ref, f'Nouveauté {nom}', str(rnd.choice([12, 24, 30]))])
     for cellule in ws['A'][3:] + ws['C'][3:]:
         cellule.number_format = '@'
     ws.column_dimensions['A'].width = 22
