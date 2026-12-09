@@ -44,7 +44,7 @@ Ensuite, chaque PR validée sur GitHub met le site à jour toute seule.
 **Régler le message** :
 1. Clic droit sur `prospecter.py` › **Ouvrir avec** › **Bloc-notes**.
 2. En haut, remplacer :
-   - `LIEN = 'https://votre-site.vercel.app'` par l'adresse de l'étape 1 ;
+   - `LIEN` : déjà rempli avec l'adresse du site (`https://stockshopify-phi.vercel.app`), à changer si tu prends un nom de domaine ;
    - `SIGNATURE = 'Votre prénom, Bordeaux'` par ton prénom (et ton numéro si tu veux).
 3. Enregistrer (Ctrl + S).
 
