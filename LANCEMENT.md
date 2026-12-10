@@ -18,7 +18,7 @@ But des 2 premières semaines : **savoir si des boutiques ont vraiment le probl�
    - Ne rien toucher d'autre.
 6. **Deploy**. Attendre 1 à 2 minutes : des confettis, puis **Continue to Dashboard**.
 7. L'adresse du site est affichée (du type `stock-shopify-xxxx.vercel.app`).
-   - Pour une adresse plus jolie : **Settings** › **Domains** › modifier le `….vercel.app` (ex. `reassort.vercel.app` s'il est libre).
+   - Pour une adresse plus jolie : **Settings** › **Domains** › modifier le `….vercel.app` (ex. `majstock.vercel.app` s'il est libre).
 8. Vérifier sur le **téléphone** : ouvrir l'adresse, **Essayer avec des fichiers de démo**, télécharger le fichier.
 
 Ensuite, chaque PR validée sur GitHub met le site à jour toute seule.
@@ -44,7 +44,7 @@ Ensuite, chaque PR validée sur GitHub met le site à jour toute seule.
 **Régler le message** :
 1. Clic droit sur `prospecter.py` › **Ouvrir avec** › **Bloc-notes**.
 2. En haut, remplacer :
-   - `LIEN = 'https://votre-site.vercel.app'` par l'adresse de l'étape 1 ;
+   - `LIEN` : déjà rempli avec l'adresse du site (`https://stockshopify-phi.vercel.app`), à changer si tu prends un nom de domaine ;
    - `SIGNATURE = 'Votre prénom, Bordeaux'` par ton prénom (et ton numéro si tu veux).
 3. Enregistrer (Ctrl + S).
 

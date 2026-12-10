@@ -20,7 +20,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 # À remplir avant d'envoyer les messages
-LIEN = 'https://votre-site.vercel.app'
+LIEN = 'https://stockshopify-phi.vercel.app'
 SIGNATURE = 'Votre prénom, Bordeaux'
 
 ENTETE = {'User-Agent': 'Mozilla/5.0 (compatible; prospection-boutiques/1.0)'}
