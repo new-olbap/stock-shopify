@@ -1,0 +1,39 @@
+{%- comment -%}
+  Choix de la mise en service sur la fiche d'un gainable : à coller dans un bloc « Liquid personnalisé » du modèle de produit (voir README.md).
+  Le choix est écrit dans la commande, sur la ligne du produit, à « Mise en service ». N'apparaît que sur les produits qui portent le tag « gainable ».
+{%- endcomment -%}
+{%- if product.tags contains 'gainable' -%}
+{%- assign service = all_products['mise-en-service'] -%}
+<fieldset id="mes" style="display:grid;gap:.6rem;border:1px solid currentColor;border-radius:4px;padding:1rem;margin:1rem 0">
+  <legend>Mise en service, obligatoirement par un professionnel habilité</legend>
+  {%- if service.id %}
+  <label><input type="radio" name="mes" value="Forfait mise en service : à vérifier dans la commande"> Avec notre forfait ({{ service.price | money }}) : <a href="{{ service.url }}">l’ajouter au panier</a></label>
+  {%- endif %}
+  <label><input type="radio" name="mes" value="Par le frigoriste du client : Cerfa 15498*02 signé à recevoir avant expédition"> Par mon frigoriste : je renvoie le Cerfa n° 15498*02 signé</label>
+  <label><input type="radio" name="mes" value="Client professionnel : attestation de capacité à recevoir avant expédition"> Je suis professionnel : j’envoie mon attestation de capacité</label>
+</fieldset>
+<script>
+(function () {
+  var choix = document.getElementById('mes');
+  function appliquer() {
+    var coche = choix.querySelector('input:checked');
+    var valeur = coche ? coche.value : 'Non précisée : à demander au client avant expédition';
+    document.querySelectorAll('form[action*="/cart/add"]').forEach(function (f) {
+      var champ = f.querySelector('input[name="properties[Mise en service]"]');
+      if (!champ) {
+        champ = document.createElement('input');
+        champ.type = 'hidden';
+        champ.name = 'properties[Mise en service]';
+        f.appendChild(champ);
+      }
+      champ.value = valeur;
+    });
+  }
+  choix.addEventListener('change', appliquer);
+  // Certains thèmes reconstruisent le formulaire d'achat : on réécrit le choix juste avant l'envoi.
+  document.addEventListener('submit', appliquer, true);
+  document.addEventListener('click', appliquer, true);
+  appliquer();
+})();
+</script>
+{%- endif -%}

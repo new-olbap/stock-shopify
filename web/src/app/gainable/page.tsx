@@ -37,17 +37,17 @@ export default function Boutique() {
       <div className="mt-6 overflow-x-auto border border-line">
         <table className="w-full text-left text-sm">
           <thead className="bg-surface text-xs text-muted">
-            <tr>{["Modèle", "Gamme", "Froid / chaud", "Hauteur", "Pièces", "Prix TTC"].map((t) => <th key={t} className="px-3 py-2 font-medium">{t}</th>)}</tr>
+            <tr>{["Modèle", "Prix TTC", "Froid / chaud", "Hauteur", "Pièces", "Gamme"].map((t) => <th key={t} className="px-3 py-2 font-medium">{t}</th>)}</tr>
           </thead>
           <tbody>
             {CATALOGUE.map((m) => (
               <tr key={m.id} className="border-t border-line">
                 <td className="px-3 py-2 font-semibold"><Link href={`/gainable/produit/${m.id}`} className="hover:underline">{m.nom}</Link></td>
-                <td className="px-3 py-2">{m.gamme}</td>
+                <td className="whitespace-nowrap px-3 py-2 font-semibold">{eur(m.prix)}</td>
                 <td className="whitespace-nowrap px-3 py-2">{m.froidKw.toLocaleString("fr-FR")} / {m.chaudKw.toLocaleString("fr-FR")} kW</td>
                 <td className="whitespace-nowrap px-3 py-2">{m.hauteurMm} mm</td>
                 <td className="whitespace-nowrap px-3 py-2">jusqu’à {m.piecesMax}</td>
-                <td className="whitespace-nowrap px-3 py-2 font-semibold">{eur(m.prix)}</td>
+                <td className="whitespace-nowrap px-3 py-2">{m.gamme}</td>
               </tr>
             ))}
           </tbody>
