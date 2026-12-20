@@ -35,6 +35,7 @@ Même site, adresse `/gainable` : sélecteur « quel gainable pour mon logement 
 Modèles, prix, nom et adresse de contact sont des exemples, réglés dans `web/src/lib/gainable.ts` (le calcul du modèle conseillé aussi).
 Les tutoriels sont dans `web/src/app/gainable/tutoriels/page.tsx`. La commande part par e-mail : pas encore de paiement en ligne.
 La page n'est pas liée depuis l'accueil de MajStock et demande aux moteurs de recherche de ne pas l'indexer.
+La vraie boutique se monte sur Shopify : tout le nécessaire et le pas-à-pas sont dans `boutique-gainable/`. Une fois la boutique en ligne, cette démo peut être supprimée.
 
 ## Les deux fichiers
 

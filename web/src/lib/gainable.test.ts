@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { conseiller, type Reponses } from "./gainable";
+import { CATALOGUE, conseiller, type Reponses } from "./gainable";
 
 const base: Reponses = { surface: 100, hauteur: 2.5, pieces: 5, isolation: "moyenne", climat: "tempere", usage: "clim", espaceMm: 9999, zonage: false };
 const id = (r: Partial<Reponses>) => conseiller({ ...base, ...r }).modele?.id ?? null;
@@ -38,5 +39,26 @@ describe("conseiller", () => {
     expect(conseiller(base).total).toBe(2890 + 5 * 120);
     expect(conseiller({ ...base, zonage: true }).total).toBe(2890 + 5 * 120 + 5 * 250);
     expect(conseiller({ ...base, surface: 20, pieces: 1, zonage: true }).lignes).toHaveLength(2);
+  });
+
+  // Le sélecteur de la boutique Shopify recopie le calcul en JavaScript : les deux doivent toujours donner le même conseil.
+  it("donne le même conseil que le sélecteur Shopify (boutique-gainable/selecteur.liquid)", () => {
+    const liquid = readFileSync(new URL("../../../boutique-gainable/selecteur.liquid", import.meta.url), "utf8");
+    const code = liquid.split("// --- calcul")[1].split("// --- fin du calcul")[0].replace(/^.*\n/, "");
+    const shopify = new Function(`${code}; return conseiller;`)() as (r: Reponses, modeles: typeof CATALOGUE) => { besoinKw: number; modele: { id: string } | null; raison: string };
+    let cas = 0;
+    for (const surface of [5, 20, 45, 80, 101, 140, 200, NaN])
+      for (const hauteur of [2.5, 3, 9])
+        for (const pieces of [0, 1, 3, 5, 9, 2.5])
+          for (const isolation of ["bonne", "moyenne", "faible"] as const)
+            for (const climat of ["tempere", "sud", "froid"] as const)
+              for (const usage of ["clim", "chauffage"] as const)
+                for (const espaceMm of [9999, 300, 250, 0]) {
+                  const r = { ...base, surface, hauteur, pieces, isolation, climat, usage, espaceMm };
+                  const [a, b] = [conseiller(r), shopify(r, CATALOGUE)];
+                  expect([b.besoinKw, b.modele?.id ?? null, !!b.raison], JSON.stringify(r)).toEqual([a.besoinKw, a.modele?.id ?? null, true]);
+                  cas++;
+                }
+    expect(cas).toBe(8 * 3 * 6 * 3 * 3 * 2 * 4);
   });
 });
