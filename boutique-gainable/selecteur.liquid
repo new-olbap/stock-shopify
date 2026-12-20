@@ -1,0 +1,213 @@
+{%- comment -%}
+  « Quel gainable pour mon logement ? » : à coller tel quel dans une section « Liquid personnalisé » (voir README.md).
+  Modèles : les produits qui portent le tag « gainable » et les tags froid-<watts>, hauteur-<mm>, pieces-<nombre>.
+  Accessoires, reconnus à leur adresse (handle) : kit-gaines, zonage, mise-en-service.
+  shortcut: caractéristiques lues dans les tags et 250 produits au plus ; passer à des champs méta si le client se trompe dans les tags
+{%- endcomment -%}
+{%- liquid
+  assign kit = all_products['kit-gaines']
+  assign zonage = all_products['zonage']
+  assign service = all_products['mise-en-service']
+-%}
+<style>
+  #sg { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
+  #sg form { display: grid; gap: 1rem; }
+  #sg label { display: grid; gap: .3rem; font-size: 1.4rem; }
+  #sg input[type=number], #sg select { padding: .8rem; font: inherit; border: 1px solid currentColor; border-radius: 4px; background: transparent; color: inherit; width: 100%; box-sizing: border-box; }
+  #sg label.sg-case { display: flex; gap: .6rem; align-items: center; }
+  #sg fieldset { display: grid; gap: .6rem; border: 1px solid currentColor; border-radius: 4px; padding: 1rem; margin: 0; }
+  #sg-resultat { border: 1px solid currentColor; border-radius: 4px; padding: 1.5rem; }
+  #sg-resultat h3 { margin: 0 0 .5rem; }
+  #sg-resultat table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+  #sg-resultat td { padding: .5rem 0; border-top: 1px solid currentColor; }
+  #sg-resultat td:last-child { text-align: right; white-space: nowrap; }
+  #sg-resultat tr:last-child { font-weight: bold; }
+  #sg-resultat button { width: 100%; padding: 1rem; font: inherit; cursor: pointer; }
+  #sg-resultat [role=alert] { color: #b91c1c; }
+</style>
+
+<div id="sg">
+  <form id="sg-form">
+    <label>Surface à climatiser (m²)<input name="surface" type="number" inputmode="decimal" value="80"></label>
+    <label>Hauteur sous plafond (m)<input name="hauteur" type="number" inputmode="decimal" step="0.1" value="2.5"></label>
+    <label>Nombre de pièces à alimenter<input name="pieces" type="number" inputmode="numeric" value="4"></label>
+    <label>Isolation du logement
+      <select name="isolation">
+        <option value="bonne">Bonne (maison récente ou rénovée)</option>
+        <option value="moyenne" selected>Moyenne</option>
+        <option value="faible">Faible (ancien, peu isolé)</option>
+      </select>
+    </label>
+    <label>Climat
+      <select name="climat">
+        <option value="tempere">Tempéré</option>
+        <option value="sud">Sud, étés très chauds</option>
+        <option value="froid">Montagne ou hivers froids</option>
+      </select>
+    </label>
+    <label>Utilisation
+      <select name="usage">
+        <option value="clim">Surtout la climatisation</option>
+        <option value="chauffage">Climatisation et chauffage principal</option>
+      </select>
+    </label>
+    <label>Où cacher l’appareil et les gaines ?
+      <select name="espaceMm">
+        <option value="9999">Combles au-dessus des pièces</option>
+        <option value="300">Faux plafond de 30 cm ou plus</option>
+        <option value="250">Faux plafond de 25 cm</option>
+        <option value="0">Ni combles ni faux plafond</option>
+      </select>
+    </label>
+    {%- if zonage.id %}
+    <label class="sg-case"><input name="zonage" type="checkbox"> Régler la température pièce par pièce</label>
+    {%- endif %}
+    <fieldset>
+      <legend>Mise en service, obligatoirement par un professionnel habilité</legend>
+      {%- if service.id %}
+      <label class="sg-case"><input type="radio" name="service" value="Forfait mise en service commandé" checked> Par notre frigoriste partenaire (+ {{ service.price | money }})</label>
+      {%- endif %}
+      <label class="sg-case"><input type="radio" name="service" value="Par le frigoriste du client : Cerfa 15498*02 signé à recevoir avant expédition" {% unless service.id %}checked{% endunless %}> Par mon frigoriste : je renvoie le Cerfa n° 15498*02 signé</label>
+      <label class="sg-case"><input type="radio" name="service" value="Client professionnel : attestation de capacité à recevoir avant expédition"> Je suis professionnel : j’envoie mon attestation de capacité</label>
+    </fieldset>
+  </form>
+  <div id="sg-resultat" aria-live="polite"></div>
+</div>
+
+<script type="application/json" id="sg-donnees">
+{
+  "devise": {{ cart.currency.iso_code | json }},
+  "panier": {{ routes.cart_url | json }},
+  "kit": {% if kit.id %}{ "id": {{ kit.selected_or_first_available_variant.id }}, "prix": {{ kit.price }} }{% else %}null{% endif %},
+  "zonage": {% if zonage.id %}{ "id": {{ zonage.selected_or_first_available_variant.id }}, "prix": {{ zonage.price }} }{% else %}null{% endif %},
+  "service": {% if service.id %}{ "id": {{ service.selected_or_first_available_variant.id }} }{% else %}null{% endif %},
+  "modeles": [
+    {%- assign premier = true -%}
+    {%- paginate collections.all.products by 250 -%}
+    {%- for p in collections.all.products -%}
+      {%- if p.tags contains 'gainable' -%}
+        {%- unless premier -%},{%- endunless -%}
+        {%- assign premier = false %}
+    { "nom": {{ p.title | json }}, "id": {{ p.selected_or_first_available_variant.id }}, "prix": {{ p.price }}, "tags": {{ p.tags | json }} }
+      {%- endif -%}
+    {%- endfor -%}
+    {%- endpaginate %}
+  ]
+}
+</script>
+
+<script>
+(function () {
+  // --- calcul : même règle que web/src/lib/gainable.ts, comparée à elle dans web/src/lib/gainable.test.ts ---
+  function conseiller(r, modeles) {
+    var W_PAR_M3 = { bonne: 30, moyenne: 40, faible: 50 };
+    var COEF_FROID = { tempere: 1, sud: 1.15, froid: 1 };
+    var COEF_CHAUD = { tempere: 1.1, sud: 1, froid: 1.3 };
+    var MARGE_MM = 20;
+    function entre(n, min, max) { return isFinite(n) && n >= min && n <= max; }
+    function rien(raison, besoinKw) { return { besoinKw: besoinKw || 0, modele: null, raison: raison }; }
+    if (!entre(r.surface, 10, 400)) return rien('Indiquez une surface entre 10 et 400 m².');
+    if (!entre(r.hauteur, 2, 4)) return rien('Indiquez une hauteur sous plafond entre 2 et 4 m.');
+    if (Math.floor(r.pieces) !== r.pieces || !entre(r.pieces, 1, 12)) return rien('Indiquez entre 1 et 12 pièces.');
+
+    var coef = Math.max(COEF_FROID[r.climat], r.usage === 'chauffage' ? COEF_CHAUD[r.climat] : 0);
+    var besoinKw = Math.round((r.surface * r.hauteur * W_PAR_M3[r.isolation] * coef) / 100) / 10;
+    var kw = besoinKw.toLocaleString('fr-FR') + ' kW';
+
+    if (r.espaceMm <= 0) return rien('Un gainable se cache dans des combles ou un faux plafond : sans cet espace, il vaut mieux des unités murales. Contactez-nous, on regarde avec vous.', besoinKw);
+    var puissants = modeles.filter(function (m) { return m.froidKw >= besoinKw; });
+    if (!puissants.length) return rien('Besoin estimé : ' + kw + '. À cette puissance, deux gainables (un par étage ou par aile) marchent mieux qu’un seul : contactez-nous pour une étude.', besoinKw);
+    var modele = puissants
+      .filter(function (m) { return m.hauteurMm + MARGE_MM <= r.espaceMm && r.pieces <= m.piecesMax; })
+      .sort(function (a, b) { return a.froidKw - b.froidKw || a.prix - b.prix; })[0];
+    if (!modele) return rien('Besoin estimé : ' + kw + '. Aucun modèle de cette puissance ne tient dans votre faux plafond ou n’alimente ' + r.pieces + ' pièces : contactez-nous, il y a souvent une solution en deux appareils.', besoinKw);
+    return {
+      besoinKw: besoinKw,
+      modele: modele,
+      raison: 'Besoin estimé : ' + kw + '. C’est le plus petit modèle qui le couvre, qui tient dans votre plafond et qui alimente ' + r.pieces + ' pièce' + (r.pieces > 1 ? 's' : '') + ' : plus gros, il consommerait et ferait du bruit pour rien.'
+    };
+  }
+  // --- fin du calcul ---
+
+  var D = JSON.parse(document.getElementById('sg-donnees').textContent);
+  var form = document.getElementById('sg-form');
+  var sortie = document.getElementById('sg-resultat');
+
+  // Tag « froid-7100 » -> 7100. Un produit sans ses trois tags n'est jamais conseillé.
+  function tag(tags, nom) {
+    for (var i = 0; i < tags.length; i++) {
+      var m = new RegExp('^' + nom + '-(\\d+)$').exec(tags[i].trim().toLowerCase());
+      if (m) return +m[1];
+    }
+    return NaN;
+  }
+  var modeles = D.modeles
+    .map(function (p) { return { nom: p.nom, id: p.id, prix: p.prix, froidKw: tag(p.tags, 'froid') / 1000, hauteurMm: tag(p.tags, 'hauteur'), piecesMax: tag(p.tags, 'pieces') }; })
+    .filter(function (m) { return m.froidKw > 0 && m.hauteurMm > 0 && m.piecesMax > 0; });
+
+  function prix(centimes) { return (centimes / 100).toLocaleString('fr-FR', { style: 'currency', currency: D.devise }); }
+  function el(balise, texte, parent) {
+    var e = document.createElement(balise);
+    e.textContent = texte || '';
+    (parent || sortie).appendChild(e);
+    return e;
+  }
+
+  function afficher() {
+    var f = form.elements;
+    var r = {
+      surface: f.surface.valueAsNumber, hauteur: f.hauteur.valueAsNumber, pieces: f.pieces.valueAsNumber,
+      isolation: f.isolation.value, climat: f.climat.value, usage: f.usage.value, espaceMm: +f.espaceMm.value,
+      zonage: !!(f.zonage && f.zonage.checked)
+    };
+    var c = conseiller(r, modeles);
+    sortie.textContent = '';
+    if (!c.modele) { el('h3', 'Pas de modèle à conseiller'); el('p', c.raison); return; }
+
+    var articles = [{ id: c.modele.id, quantity: 1, properties: { 'Mise en service': f.service.value } }];
+    var lignes = [[c.modele.nom, c.modele.prix]];
+    if (D.kit) {
+      articles.push({ id: D.kit.id, quantity: r.pieces });
+      lignes.push(['Gaines isolées, plénum et ' + r.pieces + ' bouche' + (r.pieces > 1 ? 's' : ''), D.kit.prix * r.pieces]);
+    }
+    if (r.zonage && D.zonage && r.pieces > 1) {
+      articles.push({ id: D.zonage.id, quantity: r.pieces });
+      lignes.push(['Zonage : ' + r.pieces + ' registres motorisés et thermostats', D.zonage.prix * r.pieces]);
+    }
+    if (D.service && f.service.value.indexOf('Forfait') === 0) articles.push({ id: D.service.id, quantity: 1 });
+
+    el('h3', c.modele.nom);
+    el('p', c.raison);
+    var table = el('table');
+    lignes.concat([['Total', lignes.reduce(function (s, l) { return s + l[1]; }, 0)]]).forEach(function (l) {
+      var tr = el('tr', '', table);
+      el('td', l[0], tr);
+      el('td', prix(l[1]), tr);
+    });
+    var bouton = el('button', 'Ajouter au panier');
+    bouton.type = 'button';
+    bouton.className = 'button';
+    var erreur = el('p');
+    erreur.setAttribute('role', 'alert');
+    el('p', 'Estimation à partir de vos réponses : nous la vérifions avec vous avant l’envoi.').style.fontSize = '1.2rem';
+
+    bouton.onclick = function () {
+      bouton.disabled = true;
+      erreur.textContent = '';
+      fetch(window.Shopify.routes.root + 'cart/add.js', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: articles }) })
+        .then(function (rep) {
+          return rep.json().then(function (j) {
+            if (!rep.ok) throw new Error(j.description || j.message || 'Ajout au panier impossible.');
+            location.href = D.panier;
+          });
+        })
+        .catch(function (e) { erreur.textContent = e.message; bouton.disabled = false; });
+    };
+  }
+
+  if (!modeles.length) { el('p', 'Aucun gainable trouvé : vérifiez que les produits portent les tags gainable, froid-…, hauteur-… et pieces-….'); return; }
+  form.addEventListener('input', afficher);
+  form.addEventListener('submit', function (e) { e.preventDefault(); });
+  afficher();
+})();
+</script>
