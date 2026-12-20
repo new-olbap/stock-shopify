@@ -1,2 +1,8 @@
-﻿Nom du modèle;Référence fournisseur;Prix de vente TTC (€);Puissance froid (kW);Puissance chaud (kW);Hauteur unité intérieure (mm);Nombre de pièces alimentées (max);Poids du colis (kg);Garantie;Lien ou nom de la photo
-Exemple : Gainable 7,1 kW;ABC-71;2190;7,1;8;245;6;68;3 ans;gainable-71.jpg
+﻿Nom du modèle;Référence fournisseur;Prix de vente TTC (€);Puissance froid (kW);Puissance chaud (kW);Hauteur unité intérieure (mm);Nombre de pièces alimentées (max);Poids du colis (kg);Garantie;Lien de la photo
+Gainable extra-plat 2,5 kW;GAIN-25;1190;2,5;3,2;200;2;;;
+Gainable extra-plat 3,5 kW;GAIN-35;1390;3,5;4;200;3;;;
+Gainable extra-plat 5 kW;GAIN-50;1690;5;5,8;200;4;;;
+Gainable 7,1 kW;GAIN-71;2190;7,1;8;245;6;;;
+Gainable 10 kW;GAIN-100;2890;10;11,2;245;8;;;
+Gainable 12,5 kW;GAIN-125;3490;12,5;14;280;10;;;
+Gainable 14 kW;GAIN-140;3990;14;16;280;12;;;

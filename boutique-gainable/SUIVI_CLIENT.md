@@ -42,16 +42,18 @@ Dans les e-mails, remplacer ce qui est entre [crochets]. Ils sont au vouvoiement
 >
 > Pour passer à la vraie boutique, j'ai besoin de vos réponses à cinq questions :
 >
-> 1. **Votre catalogue.** Pouvez-vous remplir le tableau joint, une ligne par modèle ? La première ligne est un exemple.
+> 1. **Votre catalogue.** Pouvez-vous remplir le tableau joint, une ligne par modèle ? Les lignes déjà remplies sont des exemples : remplacez-les par vos modèles.
 > 2. **Les options.** Vendez-vous les gaines et les bouches avec l'appareil ? Le réglage pièce par pièce (zonage) ? À quels prix ?
 > 3. **La mise en service.** Avez-vous un frigoriste partenaire pour proposer un forfait, et à quel prix ? Sinon, vos clients devront trouver le leur.
 > 4. **La livraison.** Par quel transporteur, dans quelles zones, à quel tarif ?
-> 5. **Le paiement.** Je vous recommande Shopify pour le panier, le paiement par carte et les factures. C'est un abonnement à votre nom, de l'ordre d'une trentaine d'euros par mois, plus une commission sur chaque paiement (les tarifs exacts sont sur shopify.com). Il faut votre SIRET et un RIB. Êtes-vous d'accord ?
+> 5. **Le paiement.** Je vous recommande Shopify pour le panier, le paiement par carte et les factures. C'est un abonnement à votre nom : 36 € par mois (27 € si vous payez à l'année), plus 1,5 % + 0,25 € sur chaque paiement par carte, soit environ 45 € sur une commande de 3 000 €. Il faut votre SIRET et un RIB. Êtes-vous d'accord ?
 >
 > Dites-moi aussi ce qui vous plaît et ce qui vous gêne dans la démonstration.
 >
 > Bien à vous,
 > [Votre prénom]
+
+Tarifs Shopify relevés sur shopify.com/fr/tarifs le 20/12/2026 (forfait Basic) : les revérifier avant d'envoyer.
 
 **Attendre** : son avis, le tableau rempli, ses réponses aux questions 2 à 5.
 
@@ -103,7 +105,7 @@ La boutique doit être à son nom : c'est lui le propriétaire, lui qui paie, et
 **À faire**
 
 1. Envoyer l'e-mail 3.
-2. Une fois invité, suivre `README.md` (dans ce dossier), étapes 1 à 5 : réglages, import de `produits.csv`, sélecteur, tutoriels, menu.
+2. Une fois invité, suivre `README.md` (dans ce dossier), étapes 1 à 5 : réglages, import de `produits.csv`, sélecteur, bloc des fiches produits, tutoriels, menu.
 3. Laisser le mot de passe de la boutique activé jusqu'à l'étape 6.
 4. Si l'import ou le sélecteur affiche une erreur : m'envoyer le message ou une capture, je corrige.
 
@@ -128,15 +130,18 @@ La boutique doit être à son nom : c'est lui le propriétaire, lui qui paie, et
 
 ## Étape 4 — Mettre le vrai catalogue
 
-**À faire**, dans Shopify, à partir du tableau qu'il a renvoyé :
+**À faire**, à partir du tableau qu'il a renvoyé :
 
-1. Corriger chaque produit importé : nom, prix, description, photo, référence (SKU), poids.
-2. Corriger les quatre étiquettes (tags) de chaque gainable, sinon le sélecteur ne le conseillera pas :
-   `gainable`, `froid-7100` (puissance en watts), `hauteur-245` (mm), `pieces-6`.
-3. Supprimer les modèles d'exemple qu'il ne vend pas. S'il ne propose pas le zonage ou le forfait, supprimer ces deux produits : l'option disparaît du sélecteur.
+1. Fabriquer le fichier d'import avec ses prix (enlever `--zonage` ou `--service` s'il ne les propose pas) :
+
+   ```
+   python boutique-gainable/catalogue_vers_shopify.py son_tableau.xlsx --kit 120 --zonage 250 --service 390
+   ```
+
+   Les lignes illisibles sont affichées avec la raison : les lui faire corriger, relancer.
+2. Dans Shopify, supprimer les produits d'exemple s'ils ont été importés pour un essai, puis **Produits › Importer** le nouveau `produits.csv`.
+3. Ajouter les photos et compléter les descriptions.
 4. Rouvrir la page du sélecteur et faire trois essais dont on connaît la réponse (petit logement, grand logement, faux plafond de 25 cm).
-
-Si le catalogue est long, me donner le tableau : je prépare le fichier d'import.
 
 ---
 
@@ -145,7 +150,7 @@ Si le catalogue est long, me donner le tableau : je prépare le fichier d'import
 **À faire**
 
 1. Activer le mode test des paiements : Paramètres › Paiements › Shopify Payments › Gérer › mode test.
-2. Passer soi-même une commande d'essai par le sélecteur, puis ouvrir la commande : la ligne du gainable doit porter la mention « Mise en service ».
+2. Passer soi-même deux commandes d'essai, une par le sélecteur et une depuis la fiche d'un gainable, puis ouvrir chaque commande : la ligne du gainable doit porter la mention « Mise en service ».
 3. Envoyer l'e-mail 4.
 
 **E-mail 4**
@@ -200,7 +205,9 @@ Si le catalogue est long, me donner le tableau : je prépare le fichier d'import
 > 2. ou le client vous a renvoyé le contrat de mise en service signé avec son frigoriste (Cerfa n° 15498*02) ;
 > 3. ou c'est un professionnel et il vous a envoyé son attestation de capacité.
 >
-> Le choix du client est écrit dans la commande, sur la ligne du gainable, à « Mise en service ». Si cette mention manque (c'est le cas quand il achète depuis la fiche produit sans passer par le questionnaire), écrivez-lui avant d'expédier.
+> Le choix du client est écrit dans la commande, sur la ligne du gainable, à « Mise en service ». Si la mention est « Non précisée », ou « Forfait » sans forfait dans la commande, écrivez-lui avant d'expédier.
+>
+> Conservez ces documents, commande par commande : c'est l'article R. 543-84 du code de l'environnement qui vous impose de vérifier ce point à chaque vente, et vous devez pouvoir en justifier. Je vous conseille de faire confirmer cette organisation par votre frigoriste ou votre syndicat professionnel.
 >
 > Pour ajouter un modèle plus tard : dupliquez un gainable existant, puis changez le nom, le prix, la photo et les étiquettes de puissance, de hauteur et de nombre de pièces.
 >

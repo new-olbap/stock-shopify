@@ -4,13 +4,16 @@ Ce dossier contient ce qu'il faut pour monter la boutique du client sur Shopify 
 
 | Fichier | À quoi il sert |
 |---|---|
-| `produits.csv` | Les produits à importer : 7 gainables et 3 accessoires. **Modèles et prix d'exemple.** |
+| `catalogue_a_remplir.csv` | Le tableau que le client remplit, une ligne par modèle (s'ouvre dans Excel). Les 7 lignes sont des exemples. |
+| `catalogue_vers_shopify.py` | Transforme ce tableau en `produits.csv`, étiquettes comprises. |
+| `produits.csv` | Les produits à importer dans Shopify. **Tant que le client n'a pas rempli son tableau : modèles et prix d'exemple.** |
 | `selecteur.liquid` | Le bloc « Quel gainable pour mon logement ? », à coller dans une page. |
+| `fiche-produit.liquid` | Le choix de la mise en service, à coller sur la fiche des gainables. |
 | `tutoriels.html` | Le texte de la page « Tutoriels de pose ». |
 
 Shopify s'occupe du reste : panier, paiement, factures, e-mails de commande, pages légales.
 
-> ⚠️ Le sélecteur a été testé dans un navigateur avec une fausse boutique, pas sur une vraie boutique Shopify.
+> ⚠️ Les deux blocs ont été testés dans un navigateur avec une fausse boutique, pas sur une vraie boutique Shopify.
 > Suivre les étapes ci-dessous sur une boutique à l'essai, mot de passe activé, avant d'ouvrir au public.
 
 ---
@@ -27,11 +30,21 @@ Shopify s'occupe du reste : panier, paiement, factures, e-mails de commande, pag
 
 ## Étape 2 — Importer les produits (10 min)
 
-1. **Produits › Importer**, choisir `produits.csv`, vérifier l'aperçu, importer.
-2. Résultat : 10 produits, et une collection **Gainables** créée toute seule avec les 7 appareils.
-3. Remplacer ensuite les exemples par le vrai catalogue (photos, prix, descriptions), directement dans Shopify.
+1. Quand le client a renvoyé son tableau rempli (Excel ou CSV), fabriquer le fichier d'import. Les prix sont ceux qu'il a donnés ;
+   enlever `--zonage` ou `--service` s'il ne les propose pas :
 
-**Ce que le sélecteur lit sur chaque gainable** — à respecter pour tout nouveau produit :
+   ```
+   python boutique-gainable/catalogue_vers_shopify.py son_tableau.xlsx --kit 120 --zonage 250 --service 390
+   ```
+
+   Le fichier `produits.csv` est écrit à côté de son tableau. Une ligne illisible (prix manquant, puissance en watts au lieu de kW…)
+   est mise de côté et affichée avec la raison : la corriger dans le tableau et relancer.
+   Pour un simple essai, le `produits.csv` de ce dossier contient déjà les modèles d'exemple.
+2. Dans Shopify : **Produits › Importer**, choisir `produits.csv`, vérifier l'aperçu, importer.
+3. Résultat : les gainables dans une collection **Gainables** créée toute seule, et les accessoires.
+4. Ajouter dans Shopify ce que le tableau ne contient pas : photos, descriptions plus complètes.
+
+**Ce que le sélecteur lit sur chaque gainable.** Le fichier d'import les remplit tout seul ; à respecter pour un produit ajouté à la main :
 
 | Tag | Exemple | Signification |
 |---|---|---|
@@ -57,6 +70,20 @@ On peut changer leur nom et leur prix, pas leur adresse. Si le client ne propose
 
 - [ ] Sélecteur visible et panier correct
 
+## Étape 3 bis — Le choix de la mise en service sur les fiches produits (10 min)
+
+Sans ce bloc, un client qui achète depuis la fiche d'un gainable, sans passer par le sélecteur, ne dit pas comment il sera mis en service.
+
+1. **Thèmes › Personnaliser**, menu des modèles › **Produits › Produit par défaut**.
+2. Dans la section des informations du produit : **Ajouter un bloc › Liquid personnalisé**, le placer au-dessus du bouton d'achat.
+3. Coller tout le contenu de `fiche-produit.liquid`. Enregistrer.
+4. Ouvrir la fiche d'un gainable : trois choix apparaissent. En cocher un, ajouter au panier : le panier doit afficher « Mise en service : … » sous le produit.
+   Ouvrir la fiche d'un accessoire : rien ne doit apparaître.
+
+Si le panier n'affiche pas la mention, le thème envoie son formulaire autrement : me le signaler avec le nom du thème.
+
+- [ ] Mention « Mise en service » visible dans le panier depuis une fiche produit
+
 ## Étape 4 — Ajouter les tutoriels (5 min)
 
 1. **Pages › Ajouter une page** : titre « Tutoriels de pose ».
@@ -71,11 +98,17 @@ On peut changer leur nom et leur prix, pas leur adresse. Si le client ne propose
 
 ## Étape 6 — La mise en service : la règle à tenir
 
-Un gainable contient du fluide frigorigène. La réglementation (décret n° 2015-1790) demande au vendeur de s'assurer qu'un professionnel habilité fera la mise en service avant de remettre l'appareil à un particulier.
+Un gainable contient du fluide frigorigène. L'article R. 543-84 du code de l'environnement n'autorise le vendeur à le céder qu'à un professionnel
+titulaire de l'attestation de capacité, ou à une personne qui justifie, **lors de la vente**, d'un contrat d'assemblage et de mise en service
+signé avec un tel professionnel (c'est le Cerfa n° 15498*02).
 
-- Dans le sélecteur, le client choisit : le forfait, son propre frigoriste, ou son attestation s'il est professionnel. Ce choix apparaît dans la commande, sur la ligne du gainable, à « Mise en service ».
-- **Un client peut aussi acheter depuis la fiche produit, sans passer par le sélecteur : sa commande n'aura alors pas cette mention.**
-- Règle pour le client, sur **chaque** commande de gainable : ne rien expédier tant qu'il n'y a ni forfait dans la commande, ni Cerfa n° 15498*02 signé, ni attestation de capacité reçue. Sinon, écrire à l'acheteur.
+- Dans le sélecteur et sur la fiche produit, le client choisit : le forfait, son propre frigoriste, ou son attestation s'il est professionnel.
+  Ce choix apparaît dans la commande, sur la ligne du gainable, à « Mise en service ».
+- Si la mention est « Non précisée », ou « Forfait » sans forfait dans la commande : écrire à l'acheteur.
+- Règle pour le client, sur **chaque** commande de gainable : ne rien expédier tant qu'il n'y a ni forfait dans la commande, ni Cerfa signé,
+  ni attestation de capacité reçue. Le texte dit « lors de la vente » : le plus sûr est de demander le document dès la commande et de rembourser s'il n'arrive pas.
+- Garder ces documents, commande par commande : le vendeur doit pouvoir justifier de chaque vente (l'article suivant, R. 543-85, lui impose un registre).
+- Je ne suis pas juriste : le client doit faire confirmer cette organisation par son frigoriste partenaire ou son syndicat professionnel.
 
 ## Avant d'ouvrir
 
